@@ -77,14 +77,14 @@ A plain mouse wheel produces vertical deltas only, so a horizontal flow is not s
 
 Alternatives considered: always redirect (v0, traps users), off by default with opt-in (fullscreen horizontal flows unusable with a mouse out of the box).
 
-### D10: Own scroll container only in v1
-The flow scrolls inside its own element. Drift, looping in both directions, coordinate rebasing and scroll anchoring all require writing to the scroll position, which is only safe on an element the library owns; on the page, the browser's own anchoring, the app's header and the router's scroll restoration compete for it.
+### D10: Own element by default, page scrolling for vertical flows
+The flow scrolls inside its own element by default (`scroller: 'self'`). Drift, looping in both directions, coordinate rebasing and scroll anchoring are simplest on an element the library owns.
 
-Benchmark: Pinterest's open-source Masonry (gestalt) attaches to the window in most cases, but it measures items in the DOM and supports neither horizontal lanes, drift nor looping. Pinterest is the bar for quality (smoothness at tens of thousands of items, loading, SSR), not for this architecture.
+Benchmark: Pinterest's open-source Masonry (gestalt) attaches to the window in most cases, but it measures items in the DOM and supports neither horizontal lanes, drift nor looping. Pinterest is the bar for quality, not for this architecture.
 
-Trade-off: on mobile, an inner scroller does not collapse the iOS Safari address bar and status-bar tap does not scroll to top. Documented, with a recipe for page-like layouts (flow at full viewport height, header above it).
+Page scrolling (`scroller: 'window'`) is also part of v1, after the maintainer challenged the first decision to defer it: the page is just another scrollable element, and the scroll source is an internal interface anyway. Rebasing and anchoring work on the page when the browser's own anchoring is disabled for the flow (`overflow-anchor: none`). Two limits remain and are documented: `window` supports vertical lanes only, and user-scroll looping runs forward only because the page header sits above the flow. Drift loops in both directions in both modes. Benefit: native mobile behavior (collapsing address bar, status-bar tap to top) for storefront pages.
 
-The scroll source is an internal interface, so a `window` follower mode with reduced guarantees can be added in v1.x without changing the core.
+Cost: every scroll-related scenario is tested in both modes.
 
 ### D11: Exact server rendering through per-lane-count placement
 Storefronts need products in the HTML and an instant first screen. The server does not know the container size, but it knows the breakpoints. Because sizes are aspect ratio plus `extra`, every position within a lane is `laneSize * a + b` for constants `a`, `b`. The server renders the first N items once per lane count and positions them with container queries and `calc()`, so the browser picks the right layout without JavaScript and the runtime hydrates without a shift.
@@ -138,6 +138,13 @@ Alternatives considered: dual ESM/CJS output (unnecessary for current runtimes a
 
 ### D15: Browser support is Baseline widely available
 laneflow supports features that are Baseline "widely available" (stable in Chrome, Edge, Firefox and Safari for at least 30 months), which roughly means Safari/iOS 16.4 and later and includes container queries needed for server rendering (D11). Chromium-based TV and signage browsers are covered unless very old.
+
+### D16: Additional v1 features and roadmap
+v1 additionally ships impression events (storefront analytics), scroll-to-item and a debug overlay (see their specs). All three are low effort and either differentiate laneflow for commerce or are needed anyway (scroll-to for accessibility).
+
+Evaluated and deferred, architecture kept open for them:
+- v1.x: predictive image preloading in drift direction (drift is deterministic); synchronized multi-screen video walls (drift as a pure function of a shared clock; v1 keeps drift time-based and injectable); mouse drag to scroll for kiosks; enter and relayout animations.
+- v2: items spanning several lanes (conflicts with exact CSS-only SSR, D11); groups and section headers.
 
 ## Risks / Trade-offs
 

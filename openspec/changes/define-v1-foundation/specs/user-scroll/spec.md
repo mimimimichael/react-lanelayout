@@ -56,10 +56,27 @@ Wheel handling SHALL be configurable as `auto` (default), `native` or `horizonta
 - **WHEN** the user turns a mouse wheel over a horizontal flow
 - **THEN** the event is never redirected
 
-### Requirement: Own scroll container
-In v1 the flow SHALL scroll inside its own element, which fills its nearest positioned ancestor. The flow SHALL NOT read from or write to the page's scroll position.
+### Requirement: Scroll source
+The flow SHALL scroll either inside its own element, which fills its nearest positioned ancestor (`self`, default), or with the page (`window`). With `window`, the flow SHALL be part of the page flow and grow with its content, and only vertical lanes SHALL be supported.
 
-#### Scenario: Flow inside a page
-- **GIVEN** a flow placed inside a positioned parent on a scrollable page
+#### Scenario: Own element
+- **GIVEN** scroll source `self` on a scrollable page
 - **WHEN** the user scrolls inside the flow
 - **THEN** only the flow's own element scrolls and the page scroll position is unchanged
+
+#### Scenario: Page scrolling
+- **GIVEN** scroll source `window` with a header above the flow
+- **WHEN** the user scrolls the page
+- **THEN** the header scrolls away and the flow's items scroll with the page
+
+#### Scenario: Horizontal lanes with window scrolling
+- **WHEN** scroll source `window` is combined with horizontal lanes
+- **THEN** a development warning is emitted and the flow falls back to `self`
+
+### Requirement: Page scroll anchoring
+With scroll source `window`, relayouts of the flow SHALL keep the first visible item in place without fighting the browser's own scroll anchoring, and content changes above the flow SHALL NOT break virtualization.
+
+#### Scenario: Banner above the flow grows
+- **GIVEN** scroll source `window`
+- **WHEN** a banner above the flow grows by 120px
+- **THEN** the rendered items still match the viewport and no item jumps twice

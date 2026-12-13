@@ -15,7 +15,12 @@ When looping is enabled and no further items can be loaded, the item sequence SH
 - **THEN** item 1 follows in the next shortest lane and the layout continues without a visible seam
 
 ### Requirement: Looping in both directions
-Looping SHALL work toward the start as well as toward the end, so lanes drifting backward and users scrolling backward never run out of content.
+Looping SHALL work toward the start as well as toward the end, so lanes drifting backward and users scrolling backward never run out of content. With page scrolling, user scrolling SHALL loop forward only.
+
+#### Scenario: Page scrolling limits user loop to forward
+- **GIVEN** scroll source `window` and looping enabled
+- **WHEN** the user scrolls to the top of the page
+- **THEN** the page stops at its top, while lanes drifting backward still loop
 
 #### Scenario: Lane drifting backward
 - **GIVEN** looping is enabled and a lane drifts backward
