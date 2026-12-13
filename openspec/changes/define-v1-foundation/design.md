@@ -19,8 +19,8 @@ The v0.1.8 audit (crashes with fewer items than lanes, layout and DOM mutation i
 
 ## Decisions
 
-### D1: Size = aspect ratio + fixed extent
-Every item size is computed from its aspect ratio plus an optional fixed extent along the main axis. Ratio alone (v0 behavior) scales captions and price blocks with the lane size, which looks wrong on wide screens. Measuring the DOM was rejected: it makes virtualization expensive, causes layout shift, and makes scroll positions unstable.
+### D1: Size = aspect ratio + extra
+Every item size is computed from its aspect ratio plus an optional `extra` size in pixels along the main axis. Ratio alone (v0 behavior) scales captions and price blocks with the lane size, which looks wrong on wide screens. Measuring the DOM was rejected: it makes virtualization expensive, causes layout shift, and makes scroll positions unstable.
 
 ### D2: Drift and user scroll are separate concepts
 The position of lane *i* is `drift(i, t) + scroll`. Drift is autonomous and per lane (speed and direction, including opposite directions and parallax-like factors). User scroll is shared by all lanes and stays native. User input pauses drift; drift eases back in after an idle delay.
@@ -54,6 +54,24 @@ Alternatives considered: `michaels-masonry` (crowded term on npm, personal name 
 
 The npm scope (personal scope vs a project scope) is not decided yet.
 
+### D8: Mental model and vocabulary
+Mental model: *a flow is an endless stream of items sorted into lanes. Lanes move on their own through drift, and together through scroll when a person interacts. Only what is in the viewport is rendered.*
+
+Vocabulary, taken from CSS wherever a term exists so the library feels familiar to anyone who knows `grid-lanes`:
+
+| Term | Meaning | Origin |
+| --- | --- | --- |
+| `lanes` | lane count or lane breakpoints | CSS grid-lanes |
+| `gap` | spacing between lanes and items | CSS `gap` |
+| `direction: 'vertical' \| 'horizontal'` | lane direction | own term; clearer than CSS block/inline |
+| `aspectRatio` | width divided by height of an item | CSS `aspect-ratio` |
+| `extra` | fixed pixels added along the lane that do not scale (caption, price) | own term |
+| `drift` | autonomous per-lane motion | own term |
+| `loop` | seamless repetition | own term |
+| `onEndReached` / `exhausted` | request more items / source is empty | established (React Native, TanStack) |
+
+`extra` was chosen over `extent` (jargon), `fixedSize` (suggests the whole item is fixed) and `fixedLength` (reads as one axis, while lanes run both ways). Exact API signatures are decided with the API shape.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -64,7 +82,7 @@ The npm scope (personal scope vs a project scope) is not decided yet.
 ## Pending Decisions
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
-- npm scope and package layout; vocabulary and mental model (the current terms are working names).
+- npm scope and package layout.
 - Wheel-to-horizontal scrolling in horizontal mode (opt-in or dropped).
 - Window scrolling in addition to a container scroller.
 - Server-side rendering support and its scope.
