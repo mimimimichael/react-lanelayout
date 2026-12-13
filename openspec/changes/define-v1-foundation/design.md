@@ -123,6 +123,19 @@ The vanilla runtime takes the same options plus a `render` function (`createLane
 ### D13: Performance budgets are enforced in CI
 Performance is the top quality goal, so budgets are part of the spec (see `performance`) and enforced by the build instead of being aspirations. There is no specific target device; the reference is Chromium with 4x CPU throttling (approximating a budget Android phone and a Raspberry Pi 5 class signage player), plus a manual check on a physical Raspberry Pi 5 before each release.
 
+### D14: Tooling, tests and docs
+- **Repository**: pnpm workspace monorepo with `packages/core` (core + DOM runtime) and `packages/react`, later further bindings; `docs/` and `examples/` alongside.
+- **Language and build**: TypeScript (strict), built with tsdown, ESM only. Biome for lint and format. Changesets for versioning and changelogs; releases from GitHub Actions with npm provenance. publint and arethetypeswrong guard package correctness.
+- **Tests**: every spec scenario maps to at least one test.
+  - Core: Vitest plus property-based tests with fast-check (thousands of generated item lists, ratios and breakpoints checked against invariants such as no overlap, exact gaps and determinism).
+  - Runtime and bindings: Vitest browser mode in real Chromium, Firefox and WebKit; no jsdom.
+  - End to end and accessibility: Playwright against the docs examples, with axe and keyboard tests.
+  - Performance: Playwright with CPU throttling, and size-limit (see D13).
+- **Docs**: Astro Starlight (framework-neutral, fits several bindings) with live examples, deployed to GitHub Pages. Examples are real use cases: storefront category page, fullscreen signage with opposite lanes, photo stream, infinite loading against a real API, SSR demo.
+- **React**: 18 and 19 are supported; many storefronts still run React 18 and supporting it costs little.
+
+Alternatives considered: dual ESM/CJS output (unnecessary for current runtimes and bundlers), jsdom-based tests (cannot verify layout, scrolling or motion), a React-specific docs framework (conflicts with D5).
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -135,6 +148,5 @@ Performance is the top quality goal, so budgets are part of the spec (see `perfo
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Supported React versions and browser matrix.
-- Tooling, build, test stack and docs site.
+- Browser support matrix.
 - Further feature wishes from the maintainer, each evaluated for complexity.

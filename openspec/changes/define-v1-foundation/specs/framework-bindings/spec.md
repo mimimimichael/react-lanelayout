@@ -28,7 +28,11 @@ Bindings for common UI frameworks SHALL be buildable on top of the public runtim
 - **THEN** it uses only the public runtime API and needs no changes in core or runtime
 
 ### Requirement: React binding in v1
-v1 SHALL ship a React binding built on the public runtime API.
+v1 SHALL ship a React binding built on the public runtime API that supports React 18 and React 19.
+
+#### Scenario: Supported React versions
+- **WHEN** the binding's test suite runs against React 18 and against React 19
+- **THEN** all tests pass on both versions
 
 #### Scenario: React strict mode
 - **WHEN** the React binding is rendered in strict mode
