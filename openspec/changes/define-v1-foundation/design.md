@@ -136,6 +136,9 @@ Performance is the top quality goal, so budgets are part of the spec (see `perfo
 
 Alternatives considered: dual ESM/CJS output (unnecessary for current runtimes and bundlers), jsdom-based tests (cannot verify layout, scrolling or motion), a React-specific docs framework (conflicts with D5).
 
+### D15: Browser support is Baseline widely available
+laneflow supports features that are Baseline "widely available" (stable in Chrome, Edge, Firefox and Safari for at least 30 months), which roughly means Safari/iOS 16.4 and later and includes container queries needed for server rendering (D11). Chromium-based TV and signage browsers are covered unless very old.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -148,5 +151,4 @@ Alternatives considered: dual ESM/CJS output (unnecessary for current runtimes a
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Browser support matrix.
 - Further feature wishes from the maintainer, each evaluated for complexity.
