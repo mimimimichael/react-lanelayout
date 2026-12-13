@@ -28,3 +28,30 @@ When the layout changes (resize, lane count change, direction change), the item 
 - **GIVEN** item #240 is the first visible item
 - **WHEN** the container is resized and the lane count changes from 4 to 3
 - **THEN** item #240 is still at the start of the viewport
+
+### Requirement: Wheel handling in horizontal lanes
+Wheel handling SHALL be configurable as `auto` (default), `native` or `horizontal`. In `auto` mode with horizontal lanes, a wheel event SHALL be redirected to horizontal scrolling only if it has a purely vertical delta, no zoom modifier (Ctrl/Cmd) is pressed, and no ancestor can scroll vertically. `native` SHALL never redirect; `horizontal` SHALL always redirect pure vertical deltas.
+
+#### Scenario: Fullscreen horizontal flow with a mouse wheel
+- **GIVEN** a horizontal flow filling a page that cannot scroll vertically, wheel mode `auto`
+- **WHEN** the user turns a mouse wheel
+- **THEN** the flow scrolls horizontally
+
+#### Scenario: Horizontal flow embedded in a scrolling page
+- **GIVEN** a horizontal flow inside a page that scrolls vertically, wheel mode `auto`
+- **WHEN** the user turns a mouse wheel over the flow
+- **THEN** the event is not redirected and the page scrolls vertically
+
+#### Scenario: Trackpad sideways swipe
+- **GIVEN** a horizontal flow, wheel mode `auto`
+- **WHEN** the user swipes sideways on a trackpad
+- **THEN** the event keeps its native behavior
+
+#### Scenario: Zoom gesture
+- **WHEN** the user turns the wheel while holding Ctrl or Cmd, in any wheel mode
+- **THEN** the event is not redirected and browser zoom works
+
+#### Scenario: Native mode
+- **GIVEN** wheel mode `native`
+- **WHEN** the user turns a mouse wheel over a horizontal flow
+- **THEN** the event is never redirected

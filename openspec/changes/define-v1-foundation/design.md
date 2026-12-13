@@ -72,6 +72,11 @@ Vocabulary, taken from CSS wherever a term exists so the library feels familiar 
 
 `extra` was chosen over `extent` (jargon), `fixedSize` (suggests the whole item is fixed) and `fixedLength` (reads as one axis, while lanes run both ways). Exact API signatures are decided with the API shape.
 
+### D9: Wheel redirection only where it cannot trap the user
+A plain mouse wheel produces vertical deltas only, so a horizontal flow is not scrollable with it natively. v0 cancelled every wheel event, which broke trackpads, zoom and page scrolling. v1 offers `wheel: 'auto' | 'native' | 'horizontal'`, default `auto`: redirect only pure vertical deltas without a zoom modifier, and only when no ancestor can scroll vertically. This covers fullscreen screens and kiosks while an embedded horizontal row in a scrolling shop page never traps the page scroll, which matters doubly with looping because the row has no end.
+
+Alternatives considered: always redirect (v0, traps users), off by default with opt-in (fullscreen horizontal flows unusable with a mouse out of the box).
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -83,7 +88,6 @@ Vocabulary, taken from CSS wherever a term exists so the library feels familiar 
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Wheel-to-horizontal scrolling in horizontal mode (opt-in or dropped).
 - Window scrolling in addition to a container scroller.
 - Server-side rendering support and its scope.
 - Public API shape (component props, headless hook, plain layout function).
