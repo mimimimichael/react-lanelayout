@@ -31,6 +31,7 @@ The project is renamed to **laneflow** (see design D7). The mental model and voc
 - `infinite-loading`: requesting more items when an end is approached.
 - `accessibility`: pause control, keyboard and focus handling, and assistive-technology semantics.
 - `server-rendering`: first items in server HTML with an exact, CSS-only layout and shift-free hydration.
+- `performance`: measurable budgets for motion, layout, bundle size and memory, with reference conditions.
 - `framework-bindings`: the layering contract that lets thin bindings for common frameworks exist on top of a framework-agnostic core.
 
 ### Modified Capabilities

@@ -120,18 +120,21 @@ Draft shape (names follow D8; final signatures are fixed during implementation):
 
 The vanilla runtime takes the same options plus a `render` function (`createLaneFlow(element, options)`); the core exposes the pure layout computation.
 
+### D13: Performance budgets are enforced in CI
+Performance is the top quality goal, so budgets are part of the spec (see `performance`) and enforced by the build instead of being aspirations. There is no specific target device; the reference is Chromium with 4x CPU throttling (approximating a budget Android phone and a Raspberry Pi 5 class signage player), plus a manual check on a physical Raspberry Pi 5 before each release.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
 - [Rebasing the scroll position can interrupt native momentum on some platforms] → Rebase only while drift is running or no gesture is active; keep a large enough buffer that user sessions never hit it.
 - [Per-lane offsets make "shortest lane" placement less meaningful when lanes drift apart] → Accepted; placement stays deterministic and stable, which matters more than visual balance while lanes move.
+- [CPU throttling in CI is noisy] → Budgets are checked on medians over repeated runs; ratios (1,000 vs 100,000 items) are preferred over absolute timings where possible.
 - [Three layers cost more design effort up front] → Bindings stay thin by contract; the React binding is the first proof.
 
 ## Pending Decisions
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Performance budgets and reference hardware.
 - Supported React versions and browser matrix.
 - Tooling, build, test stack and docs site.
 - Further feature wishes from the maintainer, each evaluated for complexity.
