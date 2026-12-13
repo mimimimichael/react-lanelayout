@@ -1,0 +1,67 @@
+# Design
+
+## Context
+
+The v0.1.8 audit (crashes with fewer items than lanes, layout and DOM mutation inside `render()`, O(n) relayout per scroll event, duplicate `onEnd` calls, unconditional wheel hijacking, no tests) is the starting point. This change records the product decisions made so far together with the maintainer; implementation-level choices (tooling, build, test stack, API names) are decided in later changes.
+
+## Goals / Non-Goals
+
+**Goals:**
+- A layout model that is fully computable from data known up front.
+- Endless, smooth motion for storefronts and unattended screens, without giving up native user scrolling.
+- Accessibility good enough for public websites.
+- An architecture that lets the project reach non-React stacks (shop themes, signage players, other frameworks).
+
+**Non-Goals:**
+- Small catalogs (fewer items than fit on screen) are not an optimization target. They MUST work without errors, but visible duplicates in loop mode are accepted.
+- Items whose size is only known after rendering (DOM measurement) are not supported by default.
+- Items spanning several lanes and animated reordering are out of scope for v1.0.
+
+## Decisions
+
+### D1: Size = aspect ratio + fixed extent
+Every item size is computed from its aspect ratio plus an optional fixed extent along the main axis. Ratio alone (v0 behavior) scales captions and price blocks with the lane size, which looks wrong on wide screens. Measuring the DOM was rejected: it makes virtualization expensive, causes layout shift, and makes scroll positions unstable.
+
+### D2: Drift and user scroll are separate concepts
+The position of lane *i* is `drift(i, t) + scroll`. Drift is autonomous and per lane (speed and direction, including opposite directions and parallax-like factors). User scroll is shared by all lanes and stays native. User input pauses drift; drift eases back in after an idle delay.
+
+Alternatives considered:
+- Disable user interaction while lanes run in opposite directions: rejected, users expect to be able to intervene.
+- Map one user gesture to per-lane factors (dragging moves opposite lanes the other way): rejected, it breaks direct manipulation and feels unfamiliar.
+
+### D3: Seamless looping over an infinite item sequence
+Looping treats the items as an infinite sequence (1..n repeated) and keeps applying the normal placement rule, so no seam is visible. Infinite loading takes precedence; looping starts when the source is exhausted. Lanes drifting backward need content before the start, so looping works in both directions.
+
+Alternatives considered: jump or fade back to the start, or stop at the end. Both look broken on an unattended screen.
+
+### D4: Incremental, windowed layout engine
+Because a looping screen may run for days, the engine cannot lay out "from item 0" on every change, and absolute coordinates cannot grow without bound (browsers cap element size and scroll offset). The engine computes layout incrementally around the viewport and periodically rebases its coordinate space invisibly (only while no user gesture is in progress). Per-frame cost depends on visible items, not on total items.
+
+### D5: Three layers
+1. **Core**: pure layout math, no DOM, no framework.
+2. **DOM runtime**: scrolling, drift animation, resize, virtualization, focus and accessibility, framework-free.
+3. **Bindings**: thin adapters on the public runtime API. v1 ships React; a Web Component is the intended first follow-up because it reaches non-framework environments such as shop themes.
+
+Alternative considered: React-only, as in v0. Faster to ship but excludes most storefront and signage stacks, and the engine has no inherent dependency on React.
+
+### D6: Accessibility is part of the contract
+Drift is pausable (WCAG 2.2.2), off under reduced motion by default, paused by hover, focus and touch. DOM order follows item order; feed semantics with a busy state cover infinite loading; loop repetitions are hidden from assistive technology. A focused item is never virtualized away.
+
+## Risks / Trade-offs
+
+- [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
+- [Rebasing the scroll position can interrupt native momentum on some platforms] → Rebase only while drift is running or no gesture is active; keep a large enough buffer that user sessions never hit it.
+- [Per-lane offsets make "shortest lane" placement less meaningful when lanes drift apart] → Accepted; placement stays deterministic and stable, which matters more than visual balance while lanes move.
+- [Three layers cost more design effort up front] → Bindings stay thin by contract; the React binding is the first proof.
+
+## Pending Decisions
+
+These are still under discussion with the maintainer and will be recorded as their own decisions:
+- Package name, vocabulary and mental model (the current terms are working names).
+- Wheel-to-horizontal scrolling in horizontal mode (opt-in or dropped).
+- Window scrolling in addition to a container scroller.
+- Server-side rendering support and its scope.
+- Public API shape (component props, headless hook, plain layout function).
+- Supported React versions and browser matrix.
+- Tooling, build, test stack and docs site.
+- Further feature wishes from the maintainer, each evaluated for complexity.
