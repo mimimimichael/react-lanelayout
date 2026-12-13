@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Write all OpenSpec artifacts (proposals, specs, designs, tasks) in English.
+  This is a full rewrite of react-lanelayout v0.1.8 (2018). Only the core principle is kept:
+  items with known aspect ratios are distributed into vertical or horizontal lanes (masonry).
+  Everything else (tooling, React version, language, build, public API) may change.
+  Quality bar: flagship open-source library. Every edge case is specified as a scenario and covered by tests;
+  docs and runnable examples ship with every user-facing change.
+  Design decisions are made collaboratively with the maintainer, one decision at a time, before code is written.
+skillsScope: project
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
