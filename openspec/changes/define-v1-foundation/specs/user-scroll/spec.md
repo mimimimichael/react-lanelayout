@@ -55,3 +55,11 @@ Wheel handling SHALL be configurable as `auto` (default), `native` or `horizonta
 - **GIVEN** wheel mode `native`
 - **WHEN** the user turns a mouse wheel over a horizontal flow
 - **THEN** the event is never redirected
+
+### Requirement: Own scroll container
+In v1 the flow SHALL scroll inside its own element, which fills its nearest positioned ancestor. The flow SHALL NOT read from or write to the page's scroll position.
+
+#### Scenario: Flow inside a page
+- **GIVEN** a flow placed inside a positioned parent on a scrollable page
+- **WHEN** the user scrolls inside the flow
+- **THEN** only the flow's own element scrolls and the page scroll position is unchanged

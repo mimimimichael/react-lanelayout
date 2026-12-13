@@ -77,6 +77,15 @@ A plain mouse wheel produces vertical deltas only, so a horizontal flow is not s
 
 Alternatives considered: always redirect (v0, traps users), off by default with opt-in (fullscreen horizontal flows unusable with a mouse out of the box).
 
+### D10: Own scroll container only in v1
+The flow scrolls inside its own element. Drift, looping in both directions, coordinate rebasing and scroll anchoring all require writing to the scroll position, which is only safe on an element the library owns; on the page, the browser's own anchoring, the app's header and the router's scroll restoration compete for it.
+
+Benchmark: Pinterest's open-source Masonry (gestalt) attaches to the window in most cases, but it measures items in the DOM and supports neither horizontal lanes, drift nor looping. Pinterest is the bar for quality (smoothness at tens of thousands of items, loading, SSR), not for this architecture.
+
+Trade-off: on mobile, an inner scroller does not collapse the iOS Safari address bar and status-bar tap does not scroll to top. Documented, with a recipe for page-like layouts (flow at full viewport height, header above it).
+
+The scroll source is an internal interface, so a `window` follower mode with reduced guarantees can be added in v1.x without changing the core.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -88,7 +97,6 @@ Alternatives considered: always redirect (v0, traps users), off by default with 
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Window scrolling in addition to a container scroller.
 - Server-side rendering support and its scope.
 - Public API shape (component props, headless hook, plain layout function).
 - Supported React versions and browser matrix.
