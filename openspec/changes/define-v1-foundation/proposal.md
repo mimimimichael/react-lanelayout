@@ -16,7 +16,7 @@ react-lanelayout v0.1.8 (2018) proved the idea of ratio-based lanes but never ga
 - Layered architecture: a framework-agnostic core and DOM runtime with thin framework bindings. v1 ships a React binding; bindings for other common frameworks MUST be possible without changes to the core.
 - Removed: unconditional wheel hijacking (v0 `preventDefault`ed every wheel event), progress-ratio scroll restore, the CRA/Babel 6/Enzyme toolchain and the committed `docs/` build output.
 
-Vocabulary (item, lane, extent, drift, loop) and the package name are working terms; both are still under discussion and will be fixed in a follow-up decision.
+The project is renamed to **laneflow** (see design D7). Vocabulary (item, lane, extent, drift, loop) is a working set and will be fixed in a follow-up decision.
 
 ## Capabilities
 
@@ -37,5 +37,5 @@ Vocabulary (item, lane, extent, drift, loop) and the package name are working te
 ## Impact
 
 - Replaces all code in `src/`, the build, the test setup and the demo site.
-- New published package(s); name and npm scope to be decided.
+- New published packages under the name laneflow; the npm scope is still open.
 - Zero runtime dependencies is the target.

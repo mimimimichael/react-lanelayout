@@ -47,6 +47,13 @@ Alternative considered: React-only, as in v0. Faster to ship but excludes most s
 ### D6: Accessibility is part of the contract
 Drift is pausable (WCAG 2.2.2), off under reduced motion by default, paused by hover, focus and touch. DOM order follows item order; feed semantics with a busy state cover infinite loading; loop repetitions are hidden from assistive technology. A focused item is never virtualized away.
 
+### D7: Name is laneflow
+The project is renamed from react-lanelayout to **laneflow**. "Lanes" matches the term the CSS Working Group chose for native masonry (`display: grid-lanes`), and "flow" expresses endless motion, which is the project's differentiator now that static masonry is becoming a browser feature. The `react-` prefix is dropped because the project is no longer React-only (D5). The Web Component tag is `<lane-flow>`.
+
+Alternatives considered: `michaels-masonry` (crowded term on npm, personal name reads as a hobby project), `driftlanes` and `driftgrid` (suggest constant motion, awkward with a `drift` option), `lanelayout` (continuity, but reads as a static layout).
+
+The npm scope (personal scope vs a project scope) is not decided yet.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -57,7 +64,7 @@ Drift is pausable (WCAG 2.2.2), off under reduced motion by default, paused by h
 ## Pending Decisions
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
-- Package name, vocabulary and mental model (the current terms are working names).
+- npm scope and package layout; vocabulary and mental model (the current terms are working names).
 - Wheel-to-horizontal scrolling in horizontal mode (opt-in or dropped).
 - Window scrolling in addition to a container scroller.
 - Server-side rendering support and its scope.
