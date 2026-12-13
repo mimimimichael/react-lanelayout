@@ -86,6 +86,13 @@ Trade-off: on mobile, an inner scroller does not collapse the iOS Safari address
 
 The scroll source is an internal interface, so a `window` follower mode with reduced guarantees can be added in v1.x without changing the core.
 
+### D11: Exact server rendering through per-lane-count placement
+Storefronts need products in the HTML and an instant first screen. The server does not know the container size, but it knows the breakpoints. Because sizes are aspect ratio plus `extra`, every position within a lane is `laneSize * a + b` for constants `a`, `b`. The server renders the first N items once per lane count and positions them with container queries and `calc()`, so the browser picks the right layout without JavaScript and the runtime hydrates without a shift.
+
+This requires lane assignment to depend only on the lane count: lane ends are compared at a reference lane size per lane count (e.g. the lane size at the lower bound of its breakpoint range) instead of the actual size. Consequence, accepted: within a breakpoint, items scale but never hop lanes on resize (calmer resizing), at the cost of slightly less balanced lane ends than re-placing at every width.
+
+Alternatives considered: no SSR (blank first paint, poor SEO, v0 behavior); guessing the size from a hint (visible jump when wrong).
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -97,7 +104,6 @@ The scroll source is an internal interface, so a `window` follower mode with red
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Server-side rendering support and its scope.
 - Public API shape (component props, headless hook, plain layout function).
 - Supported React versions and browser matrix.
 - Tooling, build, test stack and docs site.

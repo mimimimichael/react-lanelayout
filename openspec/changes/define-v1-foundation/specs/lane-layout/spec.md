@@ -35,7 +35,7 @@ A gap SHALL separate neighboring lanes and neighboring items within a lane. An o
 - **THEN** exactly 16px separate them
 
 ### Requirement: Shortest-lane placement
-Each next item SHALL be placed into the lane whose end is currently closest to the start; ties SHALL be broken by the lowest lane index. Placement SHALL be deterministic for the same input.
+Each next item SHALL be placed into the lane whose end is closest to the start, ties broken by the lowest lane index. Lane ends SHALL be compared at a reference lane size that depends only on the lane count, so placement is deterministic for a given lane count and independent of the exact container size.
 
 #### Scenario: Even distribution
 - **GIVEN** 3 lanes and items of equal size
@@ -43,8 +43,20 @@ Each next item SHALL be placed into the lane whose end is currently closest to t
 - **THEN** each lane holds 2 items in the order lane 0, 1, 2, 0, 1, 2
 
 #### Scenario: Determinism
-- **WHEN** the same items are laid out twice with the same container size
-- **THEN** every item lands in the same lane at the same position both times
+- **WHEN** the same items are laid out twice with the same lane count
+- **THEN** every item lands in the same lane both times
+
+### Requirement: Stable lanes while resizing
+Resizing the container without changing the lane count SHALL NOT move any item to another lane; items SHALL only scale.
+
+#### Scenario: Resize within a breakpoint
+- **GIVEN** 3 lanes from 720px to 959px
+- **WHEN** the container is resized from 730px to 950px
+- **THEN** every item stays in its lane and only sizes and positions scale
+
+#### Scenario: Resize across a breakpoint
+- **WHEN** the container is resized from 3 to 4 lanes
+- **THEN** items are redistributed using the 4-lane placement
 
 ### Requirement: Fewer items than lanes
 The layout SHALL handle any number of items from zero upward, including fewer items than lanes.

@@ -11,6 +11,7 @@ react-lanelayout v0.1.8 (2018) proved the idea of ratio-based lanes but never ga
 - Lanes run vertically or horizontally; the lane count is responsive to the container size.
 - New concept **drift**: autonomous per-lane motion with its own speed and direction (lanes may run against each other), strictly separated from **user scroll**, which always moves all lanes together, 1:1 under the pointer.
 - Seamless looping: when looping is enabled and the item source is exhausted, the item sequence repeats without a visible seam, in both directions.
+- Server rendering with an exact CSS-only layout for the first items (SEO and instant first paint), and no layout shift on hydration.
 - Virtualization per lane and infinite loading that fires exactly once per reached end.
 - Accessibility is a requirement, not an add-on: pausing (WCAG 2.2.2), reduced motion, keyboard focus, feed semantics.
 - Layered architecture: a framework-agnostic core and DOM runtime with thin framework bindings. v1 ships a React binding; bindings for other common frameworks MUST be possible without changes to the core.
@@ -29,6 +30,7 @@ The project is renamed to **laneflow** (see design D7). The mental model and voc
 - `virtualization`: rendering only items near the viewport, per lane.
 - `infinite-loading`: requesting more items when an end is approached.
 - `accessibility`: pause control, keyboard and focus handling, and assistive-technology semantics.
+- `server-rendering`: first items in server HTML with an exact, CSS-only layout and shift-free hydration.
 - `framework-bindings`: the layering contract that lets thin bindings for common frameworks exist on top of a framework-agnostic core.
 
 ### Modified Capabilities
