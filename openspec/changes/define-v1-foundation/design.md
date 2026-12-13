@@ -93,6 +93,33 @@ This requires lane assignment to depend only on the lane count: lane ends are co
 
 Alternatives considered: no SSR (blank first paint, poor SEO, v0 behavior); guessing the size from a hint (visible jump when wrong).
 
+### D12: Items via accessor functions
+Items are passed as the application's own objects; laneflow reads what it needs through accessors (`getKey`, `getAspectRatio`, `getExtra`). This avoids mapping every list (and every loaded page) into wrapper objects, keeps the application's type flowing into the render callback, and matches current practice (TanStack Virtual, react-virtuoso). Accessors are called at most once per item and cached by key, so a stable item costs nothing on later frames.
+
+Alternative considered: v0-style wrapper objects (`{ key, ratio, itemProps }`): more explicit, but an O(n) mapping step on every change and a worse type story.
+
+Draft shape (names follow D8; final signatures are fixed during implementation):
+
+```tsx
+<LaneFlow
+  items={products}
+  getKey={(p) => p.id}
+  getAspectRatio={(p) => p.image.width / p.image.height}
+  getExtra={() => 72}
+  lanes={{ 0: 1, 480: 2, 720: 3, 1200: 5 }}
+  gap={16}
+  direction="vertical"
+  drift={{ speed: 30, lanes: [1, -1, 1] }}
+  loop
+  onEndReached={loadMore}
+  exhausted={!hasMore}
+>
+  {(product, { width, height }) => <ProductTile product={product} />}
+</LaneFlow>
+```
+
+The vanilla runtime takes the same options plus a `render` function (`createLaneFlow(element, options)`); the core exposes the pure layout computation.
+
 ## Risks / Trade-offs
 
 - [Seamless looping plus coordinate rebasing is the hardest part of the engine] → Built and tested in the core first with property-based tests; long-running soak test in a real browser.
@@ -104,7 +131,7 @@ Alternatives considered: no SSR (blank first paint, poor SEO, v0 behavior); gues
 
 These are still under discussion with the maintainer and will be recorded as their own decisions:
 - npm scope and package layout.
-- Public API shape (component props, headless hook, plain layout function).
+- Performance budgets and reference hardware.
 - Supported React versions and browser matrix.
 - Tooling, build, test stack and docs site.
 - Further feature wishes from the maintainer, each evaluated for complexity.
